@@ -1,0 +1,73 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "pytest-mcpd"
+version = "0.1.0"
+description = "pytest plugin that records each test of an AI agent as a trace, with its outcome, model calls, tool calls, tokens and cost, and turns a dataset into test cases. Self-hosted or hosted mcpd."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [{ name = "mcpd", email = "hi@mcpd.sh" }]
+keywords = [
+  "pytest", "pytest-plugin", "ai-agents", "llm", "llm-evaluation", "agent-testing", "tracing", "opentelemetry",
+  "observability", "cost-tracking", "mcpd",
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Framework :: Pytest",
+  "Intended Audience :: Developers",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Topic :: Software Development :: Testing",
+  "Typing :: Typed",
+]
+dependencies = ["pytest>=8", "mcpd-sdk>=0.2"]
+
+[project.urls]
+Homepage = "https://mcpd.sh/integrations/pytest"
+Documentation = "https://mcpd.sh/integrations/pytest"
+Repository = "https://github.com/loruorg/pytest-mcpd"
+Issues = "https://github.com/loruorg/pytest-mcpd/issues"
+
+[project.entry-points.pytest11]
+mcpd = "pytest_mcpd.plugin"
+
+[dependency-groups]
+dev = [
+  "mypy>=1.18",
+  "opentelemetry-exporter-otlp-proto-http",
+  "opentelemetry-sdk",
+  "pytest-asyncio>=1.0",
+  "pytest-xdist>=3.6",
+  "ruff>=0.14",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["pytest_mcpd"]
+
+[tool.hatch.build.targets.sdist]
+include = ["pytest_mcpd", "tests", "README.md", "LICENSE"]
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
+
+[tool.mypy]
+strict = true
+files = ["pytest_mcpd"]
+
+[[tool.mypy.overrides]]
+module = ["opentelemetry.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+pytester_example_dir = "tests"

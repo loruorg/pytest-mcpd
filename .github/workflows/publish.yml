@@ -1,0 +1,28 @@
+# Publishes the package to PyPI when a tag such as v1.0.0 is pushed. PyPI trusts this workflow file (trusted
+# publishing), so there is no token. When the file or the environment gets another name, change the trusted publisher
+# on pypi.org too.
+name: Publish
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  pypi:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: pypi
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v6
+      - uses: astral-sh/setup-uv@v7
+      - name: Compare the tag with the version of the package
+        run: test "$GITHUB_REF_NAME" = "v$(uv version --short)"
+      - run: uv build
+      - run: uvx twine check --strict dist/*
+      - run: uv publish --trusted-publishing always
