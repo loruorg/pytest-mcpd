@@ -28,7 +28,7 @@ classifiers = [
   "Topic :: Software Development :: Testing",
   "Typing :: Typed",
 ]
-dependencies = ["pytest>=8", "mcpd-sdk>=0.2"]
+dependencies = ["pytest>=8.2", "mcpd-sdk>=0.2"]
 
 [project.urls]
 Homepage = "https://mcpd.sh/integrations/pytest"
