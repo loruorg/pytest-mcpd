@@ -105,9 +105,12 @@ The job summary then lists the tests with their cost, and a pull request is comp
 | Variable                | `pytest.ini`    |                                                                                              |
 | ----------------------- | --------------- | -------------------------------------------------------------------------------------------- |
 | `MCPD_ENDPOINT`         | `mcpd_endpoint` | The address of mcpd. `https://api.mcpd.sh` for the hosted one                                |
-| `MCPD_API_KEY`          |                 | A key with the ingest and read scopes, and the write scope for datasets                      |
-| `MCPD_PROJECT`          | `mcpd_project`  | The project of the runs, `default` without it                                                |
+| `MCPD_API_KEY`          |                 | A key with the ingest scope. Tokens, cost and experiments need the read and write scopes too |
+| `MCPD_PROJECT`          | `mcpd_project`  | The project of the runs, `default` without it. For the hosted mcpd, the project of the key   |
 | `MCPD_CAPTURE_PAYLOADS` |                 | `false` leaves prompts, answers and the text of failed assertions out                        |
+
+The hosted mcpd gives each key one scope. With its ingest key you get the runs, the scores and the links of the failed tests.
+The totals and the experiments are for an mcpd of your own, where one key can have every scope.
 
 `pytest -p no:mcpd` runs a session without the plugin.
 

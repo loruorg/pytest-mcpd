@@ -18,6 +18,10 @@ TIMEOUT_SECONDS = 15
 class McpdUnavailable(Exception):
     """mcpd did not answer, or refused. The text says which and why."""
 
+    def __init__(self, message: str, status: int | None = None) -> None:
+        super().__init__(message)
+        self.status = status
+
 
 def request(client: Mcpd, method: str, path: str, *, params: dict[str, str] | None = None, body: Any = None) -> Any:
     query = f"?{urllib.parse.urlencode(params)}" if params else ""
@@ -35,6 +39,6 @@ def request(client: Mcpd, method: str, path: str, *, params: dict[str, str] | No
             return json.load(answer)
     except urllib.error.HTTPError as error:
         reason = error.read().decode(errors="replace")[:300]
-        raise McpdUnavailable(f"{client.endpoint} answered {error.code} to {path}: {reason}") from error
+        raise McpdUnavailable(f"{client.endpoint} answered {error.code} to {path}: {reason}", error.code) from error
     except (OSError, ValueError) as error:
         raise McpdUnavailable(f"{client.endpoint} did not answer: {error}") from error

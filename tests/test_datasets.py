@@ -9,6 +9,8 @@ from mcpd import ExperimentStatus, Mcpd, SpanStatus
 
 from pytest_mcpd.api import request
 
+from .conftest import start_daemon
+
 CASES = [
     {"item_id": f"order-{number}", "input": f"Where is order {number}?", "expected": f"Order {number} is on its way."}
     for number in range(20)
@@ -156,3 +158,35 @@ def test_the_marker_needs_the_argument(pytester: pytest.Pytester) -> None:
             pass
     """)
     session(pytester).stdout.fnmatch_lines(["*needs the argument case*"])
+
+
+def test_a_key_that_only_sends_still_gives_the_links(
+    pytester: pytest.Pytester,
+    reader: Mcpd,
+    tmp_path_factory: pytest.TempPathFactory,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    process, endpoint = start_daemon(
+        tmp_path_factory.mktemp("scopes"), "--ingest-key", "sends", "--read-key", "reads", "--write-key", "writes"
+    )
+    try:
+        monkeypatch.setenv("MCPD_ENDPOINT", endpoint)
+        monkeypatch.setenv("MCPD_API_KEY", "sends")
+        monkeypatch.setenv("WRONG", "1")
+        write_cases(pytester)
+        pytester.makepyfile(TEST.format(source="orders.jsonl"))
+        result = session(pytester)
+        result.assert_outcomes(passed=19, failed=1)
+        result.stdout.re_match_lines(
+            [
+                r"20 runs\. Tokens and cost need a key that may also read\.",
+                r"FAILED .*test_orders\[order-0\]",
+                rf"  {endpoint}/app\?project={reader.project}&trace=[0-9a-f]{{32}}",
+                r"Experiment test_orders on orders, 20 cases",
+                r"  not recorded: it needs a key that may also read and write",
+            ]
+        )
+        assert len(Mcpd(endpoint, api_key="reads", project=reader.project).list_traces().traces) == 20
+    finally:
+        process.terminate()
+        process.wait(10)

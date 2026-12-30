@@ -168,8 +168,10 @@ class AgentRun:
 
 
 def run_url(endpoint: str, project: str, trace_id: str) -> str:
-    site = HOSTED_APP if endpoint == HOSTED_API else endpoint
-    return f"{site}/app?{urlencode({'project': project, 'trace': trace_id})}"
+    hosted = endpoint == HOSTED_API
+    # A key of the hosted mcpd has its project, so "default" there only says that nobody named it.
+    query = {"trace": trace_id} if hosted and project == "default" else {"project": project, "trace": trace_id}
+    return f"{HOSTED_APP if hosted else endpoint}/app?{urlencode(query)}"
 
 
 def _joins(client: Mcpd) -> bool:

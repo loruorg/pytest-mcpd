@@ -9,7 +9,7 @@ from typing import Any
 
 import pytest
 from mcpd import Mcpd
-from mcpd.transport import McpdError
+from mcpd.transport import TransportError
 
 from .api import McpdUnavailable
 from .experiment import Plan, ScorerChange, finish
@@ -18,6 +18,7 @@ from .run import run_url
 __all__ = ["Results"]
 
 PAGE = 500
+FORBIDDEN = 403
 
 
 @dataclass
@@ -76,12 +77,16 @@ class Results:
         out.write_sep("=", "mcpd")
         try:
             tokens, cost, found = self._spent(client)
-        except McpdError as error:
-            out.write_line(f"mcpd could not be read: {error}", yellow=True)
-            return
-        if found < self.runs:
-            out.write_line(f"{self.runs - found} of {self.runs} runs did not reach {client.endpoint}.", yellow=True)
-        out.write_line(f"{found} {'run' if found == 1 else 'runs'}, {tokens:,} tokens, {_money(cost)}")
+        except TransportError as error:
+            if error.status != FORBIDDEN:
+                out.write_line(f"mcpd could not be read: {error}", yellow=True)
+                return
+            # A key of the hosted mcpd has one scope, and the one that sends cannot read.
+            out.write_line(f"{_runs(self.runs)}. Tokens and cost need a key that may also read.")
+        else:
+            if found < self.runs:
+                out.write_line(f"{self.runs - found} of {self.runs} runs did not reach {client.endpoint}.", yellow=True)
+            out.write_line(f"{_runs(found)}, {tokens:,} tokens, {_money(cost)}")
         for nodeid, url in self.failed:
             out.write_line(f"FAILED {nodeid}")
             out.write_line(f"  {url}")
@@ -93,12 +98,17 @@ class Results:
         out.write_line(f"Experiment {plan.name} on {plan.dataset}, {entry.runs} cases")
         try:
             changes = finish(client, plan, entry.runs, self.started)
-        except (McpdError, McpdUnavailable) as error:
-            out.write_line(f"  not recorded: {error}", yellow=True)
+        except (TransportError, McpdUnavailable) as error:
+            reason = "it needs a key that may also read and write" if error.status == FORBIDDEN else error
+            out.write_line(f"  not recorded: {reason}", yellow=True)
             return
         width = max((len(change.scorer) for change in changes), default=0)
         for change in changes:
             out.write_line(f"  {change.scorer:<{width}}  {_reading(change)}", red=change.regressed)
+
+
+def _runs(count: int) -> str:
+    return f"{count} {'run' if count == 1 else 'runs'}"
 
 
 def _money(value: float) -> str:
