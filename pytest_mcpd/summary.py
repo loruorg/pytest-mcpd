@@ -52,8 +52,9 @@ class Results:
         for project in self.projects:
             cursor = None
             while True:
-                page = client.query_traces({"field": "run_id", "value": self.session}, project=project, limit=PAGE,
-                                           cursor=cursor)
+                page = client.query_traces(
+                    {"field": "run_id", "value": self.session}, project=project, limit=PAGE, cursor=cursor
+                )
                 for trace in page.traces:
                     found += 1
                     if trace.usage is not None:

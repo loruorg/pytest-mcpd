@@ -50,7 +50,10 @@ def start_daemon(folder: Path, *arguments: str) -> tuple[subprocess.Popen[bytes]
     env = {name: value for name, value in os.environ.items() if not name.startswith("MCPD_")}
     process = subprocess.Popen(
         [binary, "serve", "--listen", endpoint.removeprefix("http://"), "--data", str(folder / "mcpd.db"), *arguments],
-        env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        env=env,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
     for _ in range(300):
         try:
             urllib.request.urlopen(f"{endpoint}/readyz", timeout=1).close()

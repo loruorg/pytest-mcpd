@@ -39,12 +39,20 @@ def _file_cases(path: Path) -> tuple[DatasetItem, ...]:
             continue
         try:
             row = json.loads(line)
-            cases.append(DatasetItem(
-                item_id=str(row.get("item_id") or f"case-{number}"), dataset_id=path.stem, input=row["input"],
-                expected=row.get("expected"), metadata=row.get("metadata")))
+            cases.append(
+                DatasetItem(
+                    item_id=str(row.get("item_id") or f"case-{number}"),
+                    dataset_id=path.stem,
+                    input=row["input"],
+                    expected=row.get("expected"),
+                    metadata=row.get("metadata"),
+                )
+            )
         except (ValueError, KeyError, AttributeError) as error:
-            raise pytest.UsageError(f'{path}:{number} is not a case. A line is JSON with an "input", and may have '
-                                    f'"expected", "item_id" and "metadata".') from error
+            raise pytest.UsageError(
+                f'{path}:{number} is not a case. A line is JSON with an "input", and may have '
+                f'"expected", "item_id" and "metadata".'
+            ) from error
     if not cases:
         raise pytest.UsageError(f"{path} has no cases.")
     names = [case.item_id for case in cases]
@@ -57,8 +65,10 @@ def _file_cases(path: Path) -> tuple[DatasetItem, ...]:
 def read_dataset(marker: pytest.Mark, folder: Path, client: Mcpd | None) -> Dataset:
     """What `@pytest.mark.mcpd_dataset("questions.jsonl", scorers=["exact_match"])` names."""
     if len(marker.args) != 1 or not isinstance(marker.args[0], str) or set(marker.kwargs) - {"scorers"}:
-        raise pytest.UsageError(f'{MARKER} takes a file or the id of a dataset, and scorers: '
-                                f'@pytest.mark.{MARKER}("questions.jsonl", scorers=["exact_match"]).')
+        raise pytest.UsageError(
+            f"{MARKER} takes a file or the id of a dataset, and scorers: "
+            f'@pytest.mark.{MARKER}("questions.jsonl", scorers=["exact_match"]).'
+        )
     source, scorers = marker.args[0], tuple(marker.kwargs.get("scorers", ()))
     if source.endswith(".jsonl"):
         path = folder / source
@@ -78,16 +88,26 @@ def read_dataset(marker: pytest.Mark, folder: Path, client: Mcpd | None) -> Data
 
 def upload(client: Mcpd, project: str, path: Path) -> None:
     """Put the cases of a file in mcpd, so that its scorers can read the expected answers."""
-    request(client, "POST", "datasets", body={
-        "dataset_id": path.stem,
-        "name": path.stem,
-        "item_count": 0,
-        "created_at": datetime.now(timezone.utc).isoformat(),
-        "correlation": {"project": project},
-    })
+    request(
+        client,
+        "POST",
+        "datasets",
+        body={
+            "dataset_id": path.stem,
+            "name": path.stem,
+            "item_count": 0,
+            "created_at": datetime.now(timezone.utc).isoformat(),
+            "correlation": {"project": project},
+        },
+    )
     items: list[dict[str, Any]] = [
-        {"item_id": case.item_id, "dataset_id": path.stem, "input": case.input, "expected": case.expected,
-         "metadata": case.metadata}
+        {
+            "item_id": case.item_id,
+            "dataset_id": path.stem,
+            "input": case.input,
+            "expected": case.expected,
+            "metadata": case.metadata,
+        }
         for case in _file_cases(path)
     ]
     request(client, "POST", f"datasets/{path.stem}/items", params={"project": project}, body=items)

@@ -36,8 +36,14 @@ class Plan:
     project: str
 
     def dump(self) -> dict[str, Any]:
-        return {"id": self.id, "name": self.name, "dataset": self.dataset, "path": self.path,
-                "scorers": list(self.scorers), "project": self.project}
+        return {
+            "id": self.id,
+            "name": self.name,
+            "dataset": self.dataset,
+            "path": self.path,
+            "scorers": list(self.scorers),
+            "project": self.project,
+        }
 
     @classmethod
     def load(cls, values: dict[str, Any]) -> Plan:
@@ -58,9 +64,14 @@ class ScorerChange:
 def _previous(client: Mcpd, plan: Plan) -> str | None:
     """The newest earlier experiment of the same test on the same dataset."""
     found = request(client, "GET", "experiments", params={"project": plan.project})
-    earlier = [one for one in found
-               if one["dataset_id"] == plan.dataset and one["name"] == plan.name
-               and one["experiment_id"] != plan.id and one["status"] == ExperimentStatus.SUCCEEDED.value]
+    earlier = [
+        one
+        for one in found
+        if one["dataset_id"] == plan.dataset
+        and one["name"] == plan.name
+        and one["experiment_id"] != plan.id
+        and one["status"] == ExperimentStatus.SUCCEEDED.value
+    ]
     newest = max(earlier, key=lambda one: one.get("started_at") or "", default=None)
     return None if newest is None else str(newest["experiment_id"])
 
@@ -71,9 +82,16 @@ def finish(client: Mcpd, plan: Plan, runs: int, started: datetime) -> list[Score
         upload(client, plan.project, Path(plan.path))
     previous = _previous(client, plan)
     experiment = Experiment(
-        experiment_id=plan.id, name=plan.name, dataset_id=plan.dataset, status=ExperimentStatus.RUNNING,
-        item_count=runs, correlation=Correlation(project=plan.project), started_at=started,
-        scorers=list(plan.scorers) or None, baseline_id=previous)
+        experiment_id=plan.id,
+        name=plan.name,
+        dataset_id=plan.dataset,
+        status=ExperimentStatus.RUNNING,
+        item_count=runs,
+        correlation=Correlation(project=plan.project),
+        started_at=started,
+        scorers=list(plan.scorers) or None,
+        baseline_id=previous,
+    )
     client.create_experiment(experiment)
     if plan.scorers:
         client.score_experiment(plan.id, plan.scorers, project=plan.project)
@@ -85,13 +103,24 @@ def finish(client: Mcpd, plan: Plan, runs: int, started: datetime) -> list[Score
 
     compared: dict[str, Any] = {}
     if previous is not None:
-        answer = request(client, "GET", "experiments/compare",
-                         params={"project": plan.project, "baseline": previous, "candidate": plan.id})
+        answer = request(
+            client,
+            "GET",
+            "experiments/compare",
+            params={"project": plan.project, "baseline": previous, "candidate": plan.id},
+        )
         compared = {row["scorer_id"]: row for row in answer["scorers"]}
     changes = []
     for scorer in results.scorers:
         row = compared.get(scorer.scorer_id, {})
-        changes.append(ScorerChange(
-            scorer=scorer.scorer_id, mean=scorer.mean, count=scorer.n, before=row.get("baseline_mean"),
-            decidable=row.get("decidable", False), regressed=row.get("regressed", False)))
+        changes.append(
+            ScorerChange(
+                scorer=scorer.scorer_id,
+                mean=scorer.mean,
+                count=scorer.n,
+                before=row.get("baseline_mean"),
+                decidable=row.get("decidable", False),
+                regressed=row.get("regressed", False),
+            )
+        )
     return changes

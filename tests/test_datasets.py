@@ -39,25 +39,30 @@ def session(pytester: pytest.Pytester, *arguments: str) -> pytest.RunResult:
 
 
 @pytest.mark.parametrize("workers", [(), ("-n", "3")], ids=["one process", "xdist"])
-def test_a_file_becomes_cases_and_an_experiment(pytester: pytest.Pytester, reader: Mcpd, workers: tuple[str, ...],
-                                                monkeypatch: pytest.MonkeyPatch) -> None:
+def test_a_file_becomes_cases_and_an_experiment(
+    pytester: pytest.Pytester, reader: Mcpd, workers: tuple[str, ...], monkeypatch: pytest.MonkeyPatch
+) -> None:
     write_cases(pytester)
     pytester.makepyfile(TEST.format(source="orders.jsonl"))
     first = session(pytester, *workers)
     first.assert_outcomes(passed=20)
-    first.stdout.re_match_lines([
-        r"20 runs, 22,000 tokens, .*",
-        r"Experiment test_orders on orders, 20 cases",
-        r"  exact_match +1\.000$",
-        r"  test_passed +1\.000$",
-    ])
+    first.stdout.re_match_lines(
+        [
+            r"20 runs, 22,000 tokens, .*",
+            r"Experiment test_orders on orders, 20 cases",
+            r"  exact_match +1\.000$",
+            r"  test_passed +1\.000$",
+        ]
+    )
     monkeypatch.setenv("WRONG", "12")
     second = session(pytester, *workers)
     second.assert_outcomes(passed=8, failed=12)
-    second.stdout.re_match_lines([
-        r"  exact_match +0\.400, was 1\.000: regressed",
-        r"  test_passed +0\.400, was 1\.000: regressed",
-    ])
+    second.stdout.re_match_lines(
+        [
+            r"  exact_match +0\.400, was 1\.000: regressed",
+            r"  test_passed +0\.400, was 1\.000: regressed",
+        ]
+    )
 
     experiments = request(reader, "GET", "experiments", params={"project": reader.project})
     assert len(experiments) == 2
@@ -74,11 +79,25 @@ def test_a_file_becomes_cases_and_an_experiment(pytester: pytest.Pytester, reade
 
 def test_a_dataset_in_mcpd(pytester: pytest.Pytester, reader: Mcpd) -> None:
     dataset = f"in-mcpd-{reader.project}"
-    request(reader, "POST", "datasets", body={
-        "dataset_id": dataset, "name": "Orders", "item_count": 0, "created_at": "2026-01-01T00:00:00Z",
-        "correlation": {"project": reader.project}})
-    request(reader, "POST", f"datasets/{dataset}/items", params={"project": reader.project},
-            body=[{**case, "dataset_id": dataset} for case in CASES[:3]])
+    request(
+        reader,
+        "POST",
+        "datasets",
+        body={
+            "dataset_id": dataset,
+            "name": "Orders",
+            "item_count": 0,
+            "created_at": "2026-01-01T00:00:00Z",
+            "correlation": {"project": reader.project},
+        },
+    )
+    request(
+        reader,
+        "POST",
+        f"datasets/{dataset}/items",
+        params={"project": reader.project},
+        body=[{**case, "dataset_id": dataset} for case in CASES[:3]],
+    )
     pytester.makepyfile(TEST.format(source=dataset))
     result = session(pytester, "-v")
     result.assert_outcomes(passed=3)
@@ -105,11 +124,14 @@ def test_without_mcpd_a_file_still_works(pytester: pytest.Pytester) -> None:
     result.stdout.no_fnmatch_line("Experiment*")
 
 
-@pytest.mark.parametrize(("content", "message"), [
-    ("", "*has no cases*"),
-    ('{"question": "?"}', "*orders.jsonl:1 is not a case*"),
-    ('{"input": 1, "item_id": "a"}\n{"input": 2, "item_id": "a"}', "*more than one case with the item_id a*"),
-])
+@pytest.mark.parametrize(
+    ("content", "message"),
+    [
+        ("", "*has no cases*"),
+        ('{"question": "?"}', "*orders.jsonl:1 is not a case*"),
+        ('{"input": 1, "item_id": "a"}\n{"input": 2, "item_id": "a"}', "*more than one case with the item_id a*"),
+    ],
+)
 def test_a_wrong_file_says_what_is_wrong(pytester: pytest.Pytester, content: str, message: str) -> None:
     pytester.makefile(".jsonl", orders=content)
     pytester.makepyfile("""

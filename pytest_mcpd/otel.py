@@ -70,9 +70,14 @@ def joined(run: AgentRun) -> Iterator[None]:
     before = _provider()
     _watch(before)
     trace_id = int(run.trace_id, 16)
-    parent = trace.NonRecordingSpan(trace.SpanContext(
-        trace_id=trace_id, span_id=int(run.span_id, 16), is_remote=True,
-        trace_flags=trace.TraceFlags(trace.TraceFlags.SAMPLED)))
+    parent = trace.NonRecordingSpan(
+        trace.SpanContext(
+            trace_id=trace_id,
+            span_id=int(run.span_id, 16),
+            is_remote=True,
+            trace_flags=trace.TraceFlags(trace.TraceFlags.SAMPLED),
+        )
+    )
     _open_runs[trace_id] = run
     token = context.attach(trace.set_span_in_context(parent))
     try:

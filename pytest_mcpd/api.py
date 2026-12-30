@@ -19,14 +19,17 @@ class McpdUnavailable(Exception):
     """mcpd did not answer, or refused. The text says which and why."""
 
 
-def request(client: Mcpd, method: str, path: str, *, params: dict[str, str] | None = None,
-            body: Any = None) -> Any:
+def request(client: Mcpd, method: str, path: str, *, params: dict[str, str] | None = None, body: Any = None) -> Any:
     query = f"?{urllib.parse.urlencode(params)}" if params else ""
     headers = {"content-type": "application/json", "user-agent": "pytest-mcpd"}
     if client.api_key:
         headers["authorization"] = f"Bearer {client.api_key}"
-    call = urllib.request.Request(f"{client.endpoint}/v1/api/{path}{query}", method=method, headers=headers,
-                                  data=None if body is None else json.dumps(body).encode())
+    call = urllib.request.Request(
+        f"{client.endpoint}/v1/api/{path}{query}",
+        method=method,
+        headers=headers,
+        data=None if body is None else json.dumps(body).encode(),
+    )
     try:
         with urllib.request.urlopen(call, timeout=TIMEOUT_SECONDS) as answer:
             return json.load(answer)

@@ -57,12 +57,14 @@ def test_each_test_with_an_agent_is_one_run(pytester: pytest.Pytester, reader: M
     assert test.duration_ns is not None and agent.duration_ns is not None
     assert test.duration_ns >= agent.duration_ns
 
-    result.stdout.re_match_lines([
-        r"=+ mcpd =+",
-        r"4 runs, 4,400 tokens, \$0\.00\d+",
-        r"FAILED .*::test_bad",
-        rf"  {reader.endpoint}/app\?project={reader.project}&trace={test.trace_id}",
-    ])
+    result.stdout.re_match_lines(
+        [
+            r"=+ mcpd =+",
+            r"4 runs, 4,400 tokens, \$0\.00\d+",
+            r"FAILED .*::test_bad",
+            rf"  {reader.endpoint}/app\?project={reader.project}&trace={test.trace_id}",
+        ]
+    )
 
 
 def test_scores_tags_and_output(pytester: pytest.Pytester, reader: Mcpd) -> None:
@@ -108,8 +110,9 @@ def test_without_mcpd_nothing_happens(pytester: pytest.Pytester) -> None:
     result.stdout.no_fnmatch_line("*mcpd ==*")
 
 
-def test_the_endpoint_can_stand_in_the_ini_file(pytester: pytest.Pytester, reader: Mcpd,
-                                                monkeypatch: pytest.MonkeyPatch) -> None:
+def test_the_endpoint_can_stand_in_the_ini_file(
+    pytester: pytest.Pytester, reader: Mcpd, monkeypatch: pytest.MonkeyPatch
+) -> None:
     monkeypatch.delenv("MCPD_ENDPOINT")
     monkeypatch.delenv("MCPD_PROJECT")
     pytester.makeini(f"[pytest]\nmcpd_endpoint = {reader.endpoint}\nmcpd_project = {reader.project}\n")
@@ -262,8 +265,9 @@ def test_content_stays_here(pytester: pytest.Pytester, reader: Mcpd, monkeypatch
     assert root.error is not None and root.error.message == "AssertionError"
 
 
-def test_a_daemon_that_is_down_changes_no_outcome(pytester: pytest.Pytester, reader: Mcpd,
-                                                  monkeypatch: pytest.MonkeyPatch) -> None:
+def test_a_daemon_that_is_down_changes_no_outcome(
+    pytester: pytest.Pytester, reader: Mcpd, monkeypatch: pytest.MonkeyPatch
+) -> None:
     monkeypatch.setenv("MCPD_ENDPOINT", f"http://127.0.0.1:{free_port()}")
     pytester.makepyfile("""
         from agent import answer
@@ -279,8 +283,9 @@ def test_a_daemon_that_is_down_changes_no_outcome(pytester: pytest.Pytester, rea
     result.stdout.fnmatch_lines(["mcpd could not be read: *"])
 
 
-def test_a_wrong_key_changes_no_outcome(pytester: pytest.Pytester, reader: Mcpd, tmp_path_factory: pytest.TempPathFactory,
-                                        monkeypatch: pytest.MonkeyPatch) -> None:
+def test_a_wrong_key_changes_no_outcome(
+    pytester: pytest.Pytester, reader: Mcpd, tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch
+) -> None:
     process, endpoint = start_daemon(tmp_path_factory.mktemp("keys"), "--ingest-key", "right", "--read-key", "right")
     try:
         monkeypatch.setenv("MCPD_ENDPOINT", endpoint)

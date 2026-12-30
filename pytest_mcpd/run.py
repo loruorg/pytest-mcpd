@@ -66,8 +66,7 @@ class AgentRun:
 
     # -- for a test ------------------------------------------------------------
 
-    def score(self, name: str, value: float, *, min: float = 0.0, max: float = 1.0,
-              reason: str | None = None) -> None:
+    def score(self, name: str, value: float, *, min: float = 0.0, max: float = 1.0, reason: str | None = None) -> None:
         """Score the answer of the agent. `min` and `max` are the scale of the value."""
         self._used = True
         self._scores.append({"scorer_id": name, "value": float(value), "min": min, "max": max, "reason": reason})
@@ -138,31 +137,33 @@ class AgentRun:
             kind, message = error
             # The message of an assertion repeats the answer of the agent.
             failure = SpanError(message=message[:MAX_ERROR] if client.capture_payloads else kind, kind=kind)
-        client.record(SpanRecord(
-            trace_id=self.trace_id,
-            span_id=self.span_id,
-            name=self.name,
-            kind=SpanKind.AGENT_RUN,
-            status=status,
-            start_time=nanotime(self._start_ns),
-            end_time=nanotime(self._end_ns),
-            duration_ns=self._end_ns - self._start_ns,
-            is_root=True,
-            is_event=False,
-            input=self._input,
-            output=self._output,
-            attributes=None if self.item_id is None else {DATASET_ITEM_ATTRIBUTE: self.item_id},
-            metadata={"test": self._nodeid},
-            tags=self._tags,
-            error=failure,
-            correlation=Correlation(
-                project=client.project, run_id=self._session, experiment_id=self.experiment_id),
-            received_at=EPOCH,
-        ))
+        client.record(
+            SpanRecord(
+                trace_id=self.trace_id,
+                span_id=self.span_id,
+                name=self.name,
+                kind=SpanKind.AGENT_RUN,
+                status=status,
+                start_time=nanotime(self._start_ns),
+                end_time=nanotime(self._end_ns),
+                duration_ns=self._end_ns - self._start_ns,
+                is_root=True,
+                is_event=False,
+                input=self._input,
+                output=self._output,
+                attributes=None if self.item_id is None else {DATASET_ITEM_ATTRIBUTE: self.item_id},
+                metadata={"test": self._nodeid},
+                tags=self._tags,
+                error=failure,
+                correlation=Correlation(project=client.project, run_id=self._session, experiment_id=self.experiment_id),
+                received_at=EPOCH,
+            )
+        )
         source = ScoreSource.OFFLINE if self.experiment_id is None else ScoreSource.EXPERIMENT
         for score in self._scores:
-            client.score(**score, trace_id=self.trace_id, source=source, run_id=self._session,
-                         experiment_id=self.experiment_id)
+            client.score(
+                **score, trace_id=self.trace_id, source=source, run_id=self._session, experiment_id=self.experiment_id
+            )
         return {"trace_id": self.trace_id, "endpoint": client.endpoint, "project": client.project}
 
 

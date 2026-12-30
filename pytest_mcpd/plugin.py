@@ -36,8 +36,11 @@ def pytest_addoption(parser: pytest.Parser) -> None:
 
 
 def pytest_configure(config: pytest.Config) -> None:
-    config.addinivalue_line("markers", f"{MARKER}(source, scorers=()): run the test once for each case of a dataset, "
-                                       f"from a .jsonl file or from mcpd, and record the session as an experiment.")
+    config.addinivalue_line(
+        "markers",
+        f"{MARKER}(source, scorers=()): run the test once for each case of a dataset, "
+        f"from a .jsonl file or from mcpd, and record the session as an experiment.",
+    )
     # The agent makes its own client from the same variables, so both send to one place.
     for name, (variable, _) in SETTINGS.items():
         value = config.getini(name)
@@ -97,8 +100,9 @@ class Plugin:
         if marker is None:
             return
         if ARGUMENT not in metafunc.fixturenames:
-            raise pytest.UsageError(f"{metafunc.definition.nodeid} has the marker {MARKER}, so it needs the argument "
-                                    f"{ARGUMENT}.")
+            raise pytest.UsageError(
+                f"{metafunc.definition.nodeid} has the marker {MARKER}, so it needs the argument {ARGUMENT}."
+            )
         folder = metafunc.definition.path.parent
         key = (str(folder), repr(marker))
         if key not in self._datasets:
@@ -119,8 +123,14 @@ class Plugin:
         if dataset is None or dataset.cases is None:
             return None
         test = item.nodeid.partition("[")[0]
-        return Plan(id=experiment_id(self.session, test), name=item.originalname, dataset=dataset.id,
-                    path=None if dataset.path is None else str(dataset.path), scorers=dataset.scorers, project="")
+        return Plan(
+            id=experiment_id(self.session, test),
+            name=item.originalname,
+            dataset=dataset.id,
+            path=None if dataset.path is None else str(dataset.path),
+            scorers=dataset.scorers,
+            project="",
+        )
 
     # -- one test ----------------------------------------------------------------
 
@@ -148,8 +158,11 @@ class Plugin:
             run.end()
 
     @pytest.hookimpl(wrapper=True)
-    def pytest_runtest_makereport(self, item: pytest.Item, call: pytest.CallInfo[None],
-                                  ) -> Generator[None, pytest.TestReport, pytest.TestReport]:
+    def pytest_runtest_makereport(
+        self,
+        item: pytest.Item,
+        call: pytest.CallInfo[None],
+    ) -> Generator[None, pytest.TestReport, pytest.TestReport]:
         report = yield
         run = item.stash.get(RUN, None)
         if call.when != "call" or self.client is None or run is None or not run.used:
