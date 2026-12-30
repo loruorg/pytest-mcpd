@@ -43,7 +43,7 @@ The fixture `mcpd_run` is the run of the test:
 ```python
 def test_refund(mcpd_run):
     reply = agent.answer("I want my money back for order 7.")
-    mcpd_run.score("politeness", rate(reply))   # on a scale of 0 to 1, or give min and max
+    mcpd_run.score("politeness", rate(reply))  # on a scale of 0 to 1, or give min and max
     mcpd_run.tag("refunds")
     assert "passed on" in reply
 ```
@@ -64,6 +64,7 @@ Each case becomes a test with the argument `case`:
 
 ```python
 import pytest
+
 
 @pytest.mark.mcpd_dataset("questions.jsonl", scorers=["exact_match"])
 def test_questions(case, mcpd_run):

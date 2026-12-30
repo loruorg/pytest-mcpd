@@ -50,3 +50,21 @@ jobs:
       - run: uv sync --upgrade
       - run: uv pip list
       - run: uv run --no-sync pytest -n 4
+
+  action:
+    name: with the mcpd action
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v6
+      - uses: astral-sh/setup-uv@v7
+      - uses: loruorg/mcpd-action@v1
+        with:
+          max-failed-runs: 0
+          max-cost: 0.01
+      # The other test of the example fails on purpose.
+      - run: uv run pytest examples -k questions | tee output
+      - run: grep "3 runs, " output
