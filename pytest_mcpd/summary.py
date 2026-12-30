@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any
@@ -101,7 +102,10 @@ class Results:
 
 
 def _money(value: float) -> str:
-    return f"${value:.2f}" if value == 0 or value >= 1 else f"${value:.4f}" if value >= 0.01 else f"${value:.2g}"
+    """Two digits that say something, as in $12.50, $0.083 and $0.00012."""
+    if value == 0 or value >= 1:
+        return f"${value:.2f}"
+    return f"${value:.{1 - math.floor(math.log10(value))}f}"
 
 
 def _reading(change: ScorerChange) -> str:

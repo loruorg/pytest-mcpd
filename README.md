@@ -3,7 +3,10 @@
 A pytest plugin that records each test of an AI agent as a run in [mcpd](https://mcpd.sh), with the test's outcome and every
 model call and tool call the agent made in it. When a test fails, pytest prints the link to its run.
 
-![A failed test in mcpd, with the model calls and the tool call of the agent under it](store/run.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="store/run-dark.png" />
+  <img alt="A failed test in mcpd: the test, the agent, its two model calls and the tool call that failed on a timeline, with the assertion beside them" src="store/run-light.png" />
+</picture>
 
 mcpd is open source and records what AI agents do. You run it yourself as one binary, or use the hosted version.
 
