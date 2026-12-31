@@ -179,14 +179,26 @@ def test_a_key_that_only_sends_still_gives_the_links(
         result.assert_outcomes(passed=19, failed=1)
         result.stdout.re_match_lines(
             [
-                r"20 runs\. Tokens and cost need a key that may also read\.",
+                r"20 runs\. Set MCPD_READ_KEY to see tokens and cost\.",
                 r"FAILED .*test_orders\[order-0\]",
                 rf"  {endpoint}/app\?project={reader.project}&trace=[0-9a-f]{{32}}",
                 r"Experiment test_orders on orders, 20 cases",
-                r"  not recorded: it needs a key that may also read and write",
+                r"  not recorded: set MCPD_READ_KEY and MCPD_WRITE_KEY",
             ]
         )
         assert len(Mcpd(endpoint, api_key="reads", project=reader.project).list_traces().traces) == 20
+
+        # The hosted mcpd gives each key one scope, so all three together record the experiment.
+        monkeypatch.setenv("MCPD_READ_KEY", "reads")
+        monkeypatch.setenv("MCPD_WRITE_KEY", "writes")
+        result = session(pytester)
+        result.stdout.re_match_lines(
+            [
+                r"20 runs, 22,000 tokens, \$",
+                r"Experiment test_orders on orders, 20 cases",
+                r"  exact_match +0\.950",
+            ]
+        )
     finally:
         process.terminate()
         process.wait(10)

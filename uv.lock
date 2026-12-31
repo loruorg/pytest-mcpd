@@ -446,11 +446,11 @@ wheels = [
 
 [[package]]
 name = "mcpd-sdk"
-version = "0.3.0"
+version = "0.5.0"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/76/b8/2ae2e80da54e40ab0c7026301846f9a4e836ad4615f4082a0c4bbe644267/mcpd_sdk-0.3.0.tar.gz", hash = "sha256:001f11f29e3b04ffbcfff85c6e27e8e109704bbfd86d9258863061dbdacbe981", size = 204942, upload-time = "2026-12-30T20:30:52.508Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/64/48/08c504c1b8d6dfb97f3fbb83216dc43eb555ef0fdf8bdcb2b7970aeb49d9/mcpd_sdk-0.5.0.tar.gz", hash = "sha256:d2d62ed7619d04ae1332c8eadb9303d7516ea8970242c98ed276ebe77acbc031", size = 207441, upload-time = "2026-12-31T19:25:45.509Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/27/23/3499ac9b97b353f4ce231ed5e6f1454e70f79cda60d97ee552164bdad954/mcpd_sdk-0.3.0-py3-none-any.whl", hash = "sha256:5a388d659fd1b50bf80ca446d31cf9d3b39ff9effc4c89757b3707939c513db1", size = 165497, upload-time = "2026-12-30T20:30:51.311Z" },
+    { url = "https://files.pythonhosted.org/packages/cf/84/68b626b1d9b62982aabe24432de822545e0551ac3ca99c9d8708e3eec94d/mcpd_sdk-0.5.0-py3-none-any.whl", hash = "sha256:53077969eeaa16b09466438ed5e79fd497df7298fa3604de679c2d3024c0d921", size = 167500, upload-time = "2026-12-31T19:25:44.002Z" },
 ]
 
 [[package]]
@@ -745,7 +745,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "mcpd-sdk", specifier = ">=0.2" },
+    { name = "mcpd-sdk", specifier = ">=0.5" },
     { name = "pytest", specifier = ">=8.2" },
 ]
 

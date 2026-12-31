@@ -102,15 +102,18 @@ The job summary then lists the tests with their cost, and a pull request is comp
 
 ## Settings
 
-| Variable                | `pytest.ini`    |                                                                                              |
-| ----------------------- | --------------- | -------------------------------------------------------------------------------------------- |
-| `MCPD_ENDPOINT`         | `mcpd_endpoint` | The address of mcpd. `https://api.mcpd.sh` for the hosted one                                |
-| `MCPD_API_KEY`          |                 | A key with the ingest scope. Tokens, cost and experiments need the read and write scopes too |
-| `MCPD_PROJECT`          | `mcpd_project`  | The project of the runs, `default` without it. For the hosted mcpd, the project of the key   |
-| `MCPD_CAPTURE_PAYLOADS` |                 | `false` leaves prompts, answers and the text of failed assertions out                        |
+| Variable                | `pytest.ini`    |                                                                                                |
+| ----------------------- | --------------- | ---------------------------------------------------------------------------------------------- |
+| `MCPD_ENDPOINT`         | `mcpd_endpoint` | The address of mcpd. `https://api.mcpd.sh` for the hosted one                                  |
+| `MCPD_API_KEY`          |                 | A key with the ingest scope. The tests send their runs with it                                 |
+| `MCPD_READ_KEY`         |                 | A key with the read scope, for tokens, cost and experiments, when the first one has not got it |
+| `MCPD_WRITE_KEY`        |                 | A key with the write scope, for experiments, when the first one has not got it                 |
+| `MCPD_PROJECT`          | `mcpd_project`  | The project of the runs, `default` without it. For the hosted mcpd, the project of the key     |
+| `MCPD_CAPTURE_PAYLOADS` |                 | `false` leaves prompts, answers and the text of failed assertions out                          |
 
-The hosted mcpd gives each key one scope. With its ingest key you get the runs, the scores and the links of the failed tests.
-The totals and the experiments are for an mcpd of your own, where one key can have every scope.
+The hosted mcpd gives each key one scope. Its ingest key alone gives you the runs, the scores and the links of the failed
+tests. With the read key you also get the totals, and with the write key the experiments. On an mcpd of your own, one key can
+have all three scopes.
 
 `pytest -p no:mcpd` runs a session without the plugin.
 

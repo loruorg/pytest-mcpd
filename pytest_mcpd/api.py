@@ -26,8 +26,10 @@ class McpdUnavailable(Exception):
 def request(client: Mcpd, method: str, path: str, *, params: dict[str, str] | None = None, body: Any = None) -> Any:
     query = f"?{urllib.parse.urlencode(params)}" if params else ""
     headers = {"content-type": "application/json", "user-agent": "pytest-mcpd"}
-    if client.api_key:
-        headers["authorization"] = f"Bearer {client.api_key}"
+    # A key of the hosted mcpd has one scope.
+    key = client.scoped_keys.get("read" if method == "GET" else "write", client.api_key)
+    if key:
+        headers["authorization"] = f"Bearer {key}"
     call = urllib.request.Request(
         f"{client.endpoint}/v1/api/{path}{query}",
         method=method,

@@ -82,7 +82,7 @@ class Results:
                 out.write_line(f"mcpd could not be read: {error}", yellow=True)
                 return
             # A key of the hosted mcpd has one scope, and the one that sends cannot read.
-            out.write_line(f"{_runs(self.runs)}. Tokens and cost need a key that may also read.")
+            out.write_line(f"{_runs(self.runs)}. Set MCPD_READ_KEY to see tokens and cost.")
         else:
             if found < self.runs:
                 out.write_line(f"{self.runs - found} of {self.runs} runs did not reach {client.endpoint}.", yellow=True)
@@ -99,7 +99,7 @@ class Results:
         try:
             changes = finish(client, plan, entry.runs, self.started)
         except (TransportError, McpdUnavailable) as error:
-            reason = "it needs a key that may also read and write" if error.status == FORBIDDEN else error
+            reason = "set MCPD_READ_KEY and MCPD_WRITE_KEY" if error.status == FORBIDDEN else error
             out.write_line(f"  not recorded: {reason}", yellow=True)
             return
         width = max((len(change.scorer) for change in changes), default=0)
